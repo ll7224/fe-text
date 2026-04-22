@@ -21,7 +21,7 @@ beforeAll(() => {
 });
 
 beforeEach(() => {
-  window.localStorage.clear?.();
+  window.localStorage.clear();
 });
 
 afterEach(() => {
