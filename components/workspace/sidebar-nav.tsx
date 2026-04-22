@@ -50,7 +50,7 @@ export function SidebarNav({
               ].join(' ')}
             >
               <Icon className="h-6 w-6 shrink-0" aria-hidden="true" />
-              <span className="leading-none">{panel.title}</span>
+              <span className="leading-tight">{panel.title}</span>
             </button>
           );
         })}

@@ -20,8 +20,9 @@ body {
     @apply flex w-full flex-col items-center gap-1 rounded-2xl px-2 py-3 text-xs font-medium transition-[background-color,color,box-shadow,transform] duration-200 ease-out;
   }
 
+  .workspace-panel,
   .workspace-panel-card {
-    @apply overflow-hidden rounded-[28px] border border-slate-200/80 bg-white/85 shadow-[0_18px_50px_rgba(15,23,42,0.08)] backdrop-blur-xl transition-[opacity,transform,box-shadow] duration-300 ease-out;
+    @apply overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-sm backdrop-blur-xl transition-[opacity,transform,width,box-shadow] duration-300 ease-out;
   }
 
   .workspace-empty-state {
