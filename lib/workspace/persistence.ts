@@ -28,5 +28,12 @@ export function saveWorkspaceSnapshot(snapshot: WorkspaceSnapshot) {
     return;
   }
 
-  window.localStorage.setItem(WORKSPACE_STORAGE_KEY, JSON.stringify(snapshot));
+  try {
+    window.localStorage.setItem(
+      WORKSPACE_STORAGE_KEY,
+      JSON.stringify(snapshot),
+    );
+  } catch {
+    // Persistence is best-effort; ignore storage failures.
+  }
 }

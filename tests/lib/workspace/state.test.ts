@@ -37,6 +37,26 @@ describe('workspace state helpers', () => {
     expect(closePanel(snapshot, 'music').activePanelId).toBe('chat');
   });
 
+  it('falls back to the previous open panel when closing an active rightmost panel', () => {
+    const snapshot = {
+      panelOrder: ['map', 'music', 'chat'],
+      closedPanelIds: [],
+      activePanelId: 'chat',
+    };
+
+    expect(closePanel(snapshot, 'chat').activePanelId).toBe('music');
+  });
+
+  it('clears the active panel when closing the last remaining open panel', () => {
+    const snapshot = {
+      panelOrder: ['map', 'music', 'chat'],
+      closedPanelIds: ['music', 'chat'],
+      activePanelId: 'map',
+    };
+
+    expect(closePanel(snapshot, 'map').activePanelId).toBeNull();
+  });
+
   it('restores a reopened panel to its original order slot', () => {
     const closed = togglePanel(getDefaultWorkspaceSnapshot(), 'music');
 
