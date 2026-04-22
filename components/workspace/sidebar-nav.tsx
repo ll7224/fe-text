@@ -14,6 +14,7 @@ export function SidebarNav({
   closedPanelIds,
   activePanelId,
   onTogglePanel,
+  onActivatePanel,
 }: SidebarNavProps) {
   return (
     <aside className="flex w-24 shrink-0 flex-col border-r border-slate-200/80 bg-white/70 px-3 py-5 backdrop-blur-xl">
@@ -31,7 +32,13 @@ export function SidebarNav({
               data-state={isClosed ? 'closed' : isActive ? 'active' : 'open'}
               aria-pressed={isActive}
               aria-label={`Toggle ${panel.title} panel`}
-              onClick={() => onTogglePanel(panel.id)}
+              onClick={() => {
+                onTogglePanel(panel.id);
+
+                if (isClosed) {
+                  onActivatePanel(panel.id);
+                }
+              }}
               className={[
                 'workspace-sidebar-button',
                 isClosed

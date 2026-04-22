@@ -8,6 +8,7 @@ describe('SidebarNav', () => {
   it('renders closed panels as muted buttons and toggles by click', async () => {
     const user = userEvent.setup();
     const onTogglePanel = vi.fn();
+    const onActivatePanel = vi.fn();
 
     render(
       <SidebarNav
@@ -15,7 +16,7 @@ describe('SidebarNav', () => {
         closedPanelIds={['chat']}
         activePanelId="map"
         onTogglePanel={onTogglePanel}
-        onActivatePanel={vi.fn()}
+        onActivatePanel={onActivatePanel}
       />,
     );
 
@@ -28,6 +29,7 @@ describe('SidebarNav', () => {
     await user.click(chatButton);
 
     expect(onTogglePanel).toHaveBeenCalledWith('chat');
+    expect(onActivatePanel).toHaveBeenCalledWith('chat');
   });
 
   it('calls onClose when the panel close button is pressed', async () => {
@@ -43,5 +45,18 @@ describe('SidebarNav', () => {
     await user.click(screen.getByRole('button', { name: /close map panel/i }));
 
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the panel body scrollable for tall content', () => {
+    render(
+      <PanelCard title="Map" onClose={vi.fn()}>
+        <div>Map content</div>
+      </PanelCard>,
+    );
+
+    const contentRegion = screen.getByText('Map content').parentElement;
+
+    expect(contentRegion).toHaveClass('overflow-y-auto');
+    expect(contentRegion).toHaveClass('min-h-0');
   });
 });
