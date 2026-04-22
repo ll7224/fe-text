@@ -27,6 +27,16 @@ describe('workspace state helpers', () => {
     expect(closePanel(snapshot, 'map').activePanelId).toBe('music');
   });
 
+  it('falls back to the next open panel when closing an active middle panel', () => {
+    const snapshot = {
+      panelOrder: ['map', 'music', 'chat'],
+      closedPanelIds: [],
+      activePanelId: 'music',
+    };
+
+    expect(closePanel(snapshot, 'music').activePanelId).toBe('chat');
+  });
+
   it('restores a reopened panel to its original order slot', () => {
     const closed = togglePanel(getDefaultWorkspaceSnapshot(), 'music');
 

@@ -50,6 +50,35 @@ export function resolveActivePanel(snapshot: WorkspaceSnapshot): PanelId | null 
   return openPanelIds[0];
 }
 
+function resolveCloseFallback(
+  snapshot: WorkspaceSnapshot,
+  closedPanelId: PanelId,
+): PanelId | null {
+  const closedPanelIndex = snapshot.panelOrder.indexOf(closedPanelId);
+
+  if (closedPanelIndex === -1) {
+    return resolveActivePanel(snapshot);
+  }
+
+  for (let index = closedPanelIndex + 1; index < snapshot.panelOrder.length; index++) {
+    const panelId = snapshot.panelOrder[index];
+
+    if (!snapshot.closedPanelIds.includes(panelId)) {
+      return panelId;
+    }
+  }
+
+  for (let index = closedPanelIndex - 1; index >= 0; index--) {
+    const panelId = snapshot.panelOrder[index];
+
+    if (!snapshot.closedPanelIds.includes(panelId)) {
+      return panelId;
+    }
+  }
+
+  return null;
+}
+
 export function sanitizeSnapshot(
   input: Partial<WorkspaceSnapshot> | null | undefined,
 ): WorkspaceSnapshot {
@@ -96,9 +125,14 @@ export function closePanel(
     closedPanelIds: [...snapshot.closedPanelIds, panelId],
   };
 
+  const activePanelId =
+    snapshot.activePanelId === panelId
+      ? resolveCloseFallback(nextSnapshot, panelId)
+      : resolveActivePanel(nextSnapshot);
+
   return {
     ...nextSnapshot,
-    activePanelId: resolveActivePanel(nextSnapshot),
+    activePanelId,
   };
 }
 
