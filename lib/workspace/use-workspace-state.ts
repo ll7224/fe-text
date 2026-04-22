@@ -1,27 +1,45 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { startTransition, useEffect, useMemo, useState } from 'react';
 import {
   loadWorkspaceSnapshot,
   saveWorkspaceSnapshot,
 } from '@/lib/workspace/persistence';
 import {
+  getDefaultWorkspaceSnapshot,
   getOpenPanelIds,
   reorderOpenPanels,
+  resolveActivePanel,
   setActivePanel,
   togglePanel,
 } from '@/lib/workspace/state';
 import type { PanelId, WorkspaceSnapshot } from '@/lib/workspace/types';
 
 export function useWorkspaceState() {
-  const [snapshot, setSnapshot] = useState<WorkspaceSnapshot>(() =>
-    loadWorkspaceSnapshot(),
+  const [snapshot, setSnapshot] = useState<WorkspaceSnapshot>(
+    getDefaultWorkspaceSnapshot,
   );
-  const hydrated = true;
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
+    const restoredSnapshot = loadWorkspaceSnapshot();
+
+    startTransition(() => {
+      setSnapshot({
+        ...restoredSnapshot,
+        activePanelId: resolveActivePanel(restoredSnapshot),
+      });
+      setHydrated(true);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) {
+      return;
+    }
+
     saveWorkspaceSnapshot(snapshot);
-  }, [snapshot]);
+  }, [hydrated, snapshot]);
 
   const openPanelIds = useMemo(() => getOpenPanelIds(snapshot), [snapshot]);
 
