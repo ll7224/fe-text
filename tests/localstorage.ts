@@ -9,7 +9,9 @@ beforeAll(() => {
       clear: () => storage.clear(),
       getItem: (key: string) => storage.get(key) ?? null,
       key: (index: number) => Array.from(storage.keys())[index] ?? null,
-      length: 0,
+      get length() {
+        return storage.size;
+      },
       removeItem: (key: string) => {
         storage.delete(key);
       },
