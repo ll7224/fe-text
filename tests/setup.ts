@@ -17,28 +17,11 @@ beforeAll(() => {
     }),
   });
 
-  const storage = new Map<string, string>();
-  Object.defineProperty(window, 'localStorage', {
-    writable: true,
-    value: {
-      clear: () => storage.clear(),
-      getItem: (key: string) => storage.get(key) ?? null,
-      key: (index: number) => Array.from(storage.keys())[index] ?? null,
-      length: 0,
-      removeItem: (key: string) => {
-        storage.delete(key);
-      },
-      setItem: (key: string, value: string) => {
-        storage.set(key, value);
-      },
-    },
-  });
-
   Element.prototype.scrollIntoView = vi.fn();
 });
 
 beforeEach(() => {
-  window.localStorage.clear();
+  window.localStorage.clear?.();
 });
 
 afterEach(() => {
