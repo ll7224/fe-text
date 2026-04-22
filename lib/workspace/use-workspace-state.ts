@@ -6,50 +6,28 @@ import {
   saveWorkspaceSnapshot,
 } from '@/lib/workspace/persistence';
 import {
-  getDefaultWorkspaceSnapshot,
   getOpenPanelIds,
   reorderOpenPanels,
-  resolveActivePanel,
   setActivePanel,
   togglePanel,
 } from '@/lib/workspace/state';
 import type { PanelId, WorkspaceSnapshot } from '@/lib/workspace/types';
 
 export function useWorkspaceState() {
-  const [snapshot, setSnapshot] = useState<WorkspaceSnapshot>(
-    getDefaultWorkspaceSnapshot,
+  const [snapshot, setSnapshot] = useState<WorkspaceSnapshot>(() =>
+    loadWorkspaceSnapshot(),
   );
-  const [hydrated, setHydrated] = useState(false);
+  const hydrated = true;
 
   useEffect(() => {
-    const restoredSnapshot = loadWorkspaceSnapshot();
-
-    setSnapshot({
-      ...restoredSnapshot,
-      activePanelId: resolveActivePanel(restoredSnapshot),
-    });
-    setHydrated(true);
-  }, []);
-
-  useEffect(() => {
-    if (!hydrated) {
-      return;
-    }
-
-    saveWorkspaceSnapshot({
-      ...snapshot,
-      activePanelId: resolveActivePanel(snapshot),
-    });
-  }, [hydrated, snapshot]);
+    saveWorkspaceSnapshot(snapshot);
+  }, [snapshot]);
 
   const openPanelIds = useMemo(() => getOpenPanelIds(snapshot), [snapshot]);
 
   return {
     hydrated,
-    snapshot: {
-      ...snapshot,
-      activePanelId: resolveActivePanel(snapshot),
-    },
+    snapshot,
     openPanelIds,
     hasOpenPanels: openPanelIds.length > 0,
     togglePanel: (panelId: PanelId) => {

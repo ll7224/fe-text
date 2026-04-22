@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import {
   DESKTOP_MIN_WIDTH,
   TABLET_MIN_WIDTH,
@@ -19,21 +19,22 @@ export function getLayoutMode(width: number): LayoutMode {
   return 'mobile';
 }
 
+function subscribe(callback: () => void) {
+  window.addEventListener('resize', callback);
+
+  return () => {
+    window.removeEventListener('resize', callback);
+  };
+}
+
+function getSnapshot() {
+  return getLayoutMode(window.innerWidth);
+}
+
+function getServerSnapshot() {
+  return getLayoutMode(TABLET_MIN_WIDTH - 1);
+}
+
 export function useLayoutMode() {
-  const [layoutMode, setLayoutMode] = useState<LayoutMode>('desktop');
-
-  useEffect(() => {
-    const syncLayoutMode = () => {
-      setLayoutMode(getLayoutMode(window.innerWidth));
-    };
-
-    syncLayoutMode();
-    window.addEventListener('resize', syncLayoutMode);
-
-    return () => {
-      window.removeEventListener('resize', syncLayoutMode);
-    };
-  }, []);
-
-  return layoutMode;
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }
